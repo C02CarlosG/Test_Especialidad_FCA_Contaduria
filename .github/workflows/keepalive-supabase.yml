@@ -1,0 +1,37 @@
+name: Mantener activas las bases de Supabase
+
+on:
+  schedule:
+    # Cuatro veces al día (UTC)
+    - cron: "17 2,8,14,20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [ADMINISTRACION, CONTADURIA]
+    name: ${{ matrix.base }}
+    steps:
+      - name: Consultar la base
+        env:
+          URL: ${{ secrets[format('SUPABASE_URL_{0}', matrix.base)] }}
+          KEY: ${{ secrets[format('SUPABASE_KEY_{0}', matrix.base)] }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::Faltan los secrets de esta base"
+            exit 1
+          fi
+          for i in 1 2 3; do
+            curl --fail-with-body -sS --max-time 30 --retry 3 \
+              -X POST "${URL%/}/rest/v1/rpc/keepalive" \
+              -H "apikey: $KEY" \
+              -H "Content-Type: application/json" \
+              -d '{}'
+            echo
+          done
