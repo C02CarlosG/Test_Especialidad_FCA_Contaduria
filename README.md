@@ -38,9 +38,10 @@ Hecha con [Streamlit](https://streamlit.io) y [Supabase](https://supabase.com) (
   Quien tenga el QR pero no esté en la lista no entra, y cada intento cuenta como fallido. Para cargarla:
   ejecuta [`sql/04_alumnos_autorizados.sql`](sql/04_alumnos_autorizados.sql) en Supabase y luego
   `python scripts/importar_alumnos_autorizados.py "ALUMNOS DE 5o. SEMESTRE Licenciatura.md"` (agrega
-  `--reemplazar` para quitar a quienes ya no estén en el archivo). Hay dos accesos de prueba, `000001` y `000002`
-  (estatus `PRUEBA`), que `--reemplazar` conserva; al escribir la matrícula, el registro llena solo el nombre y el semestre. El archivo tiene nombres y matrículas, por eso
-  está en `.gitignore`: no lo subas al repositorio.
+  `--reemplazar` para quitar a quienes ya no estén en el archivo). No hay accesos de prueba cargados: si necesitas
+  ensayar, agrega una matrícula con estatus `PRUEBA` (`--reemplazar` la conserva) y, antes de aplicar, bórrala de
+  `alumnos_autorizados` y borra su registro en `alumnos`. Al escribir la matrícula, el registro llena solo el nombre
+  y el semestre. El archivo tiene nombres y matrículas, por eso está en `.gitignore`: no lo subas al repositorio.
 - Una matrícula se registra **una sola vez**. Si sigue «en curso», se reanuda con la misma matrícula y el mismo
   nombre; con otro nombre se rechaza y cuenta como intento fallido (5 por matrícula y 100 por equipo cada 15 min).
 - «Sin experiencia» (SE, solo en el Test 2) es un dato faltante: no suma ni cuenta como 0.
